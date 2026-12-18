@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>워터 소트 퍼즐 | Water Sort Puzzle</title>
   <style>
     :root {
@@ -10,14 +10,14 @@
       --bg-glow: #1a2338;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border: rgba(255, 255, 255, 0.24);
       --glass-bg: rgba(255, 255, 255, 0.04);
       --selected-glow: #38bdf8;
       --error-glow: #f87171;
-      --tube-width: clamp(44px, 7.2vw, 58px);
-      --tube-height: clamp(128px, 21vh, 162px);
-      --pour-duration: 280ms;
-      --move-duration: 240ms;
+      --tube-width: clamp(46px, 7.5vw, 62px);
+      --tube-height: clamp(124px, 20vh, 168px);
+      --pour-duration: 260ms;
+      --move-duration: 220ms;
     }
 
     * {
@@ -33,34 +33,77 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(16px, 3.5vh, 32px) 16px;
-      background: radial-gradient(circle at 50% 30%, var(--bg-glow) 0%, var(--bg-base) 70%);
+      padding: max(14px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 25%, var(--bg-glow) 0%, var(--bg-base) 72%);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
       user-select: none;
       overflow-x: hidden;
+      touch-action: manipulation;
     }
 
-    /* 상단 헤더 */
+    /* 상단 헤더 & 난이도 선택 */
     .header {
       text-align: center;
-      max-width: 520px;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     .title {
-      font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+      font-size: clamp(1.3rem, 4vw, 1.85rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 6px;
       background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .subtitle {
-      font-size: clamp(0.82rem, 2.2vw, 0.92rem);
+      font-size: clamp(0.78rem, 2.5vw, 0.9rem);
       color: var(--text-muted);
-      line-height: 1.45;
+      line-height: 1.4;
+      padding: 0 8px;
+    }
+
+    .difficulty-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .diff-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: clamp(0.78rem, 2.4vw, 0.88rem);
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    }
+
+    .diff-btn:hover:not(.active) {
+      color: var(--text-main);
+    }
+
+    .diff-btn.active {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .diff-btn:active {
+      transform: scale(0.95);
     }
 
     /* 게임 보드 */
@@ -70,8 +113,8 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 820px;
-      padding: 30px 0 20px;
+      max-width: 840px;
+      padding: 42px 4px 18px;
     }
 
     .tubes-container {
@@ -79,9 +122,49 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: clamp(24px, 3.5vh, 34px) clamp(12px, 2vw, 22px);
       flex-wrap: wrap;
       width: 100%;
+      gap: clamp(22px, 3vh, 32px) clamp(10px, 2vw, 22px);
+    }
+
+    /* 난이도별 병 크기 최적화 */
+    .tubes-container[data-difficulty="easy"] {
+      max-width: 660px;
+      --tube-width: clamp(54px, 14vw, 68px);
+      --tube-height: clamp(150px, 28vh, 195px);
+    }
+
+    .tubes-container[data-difficulty="normal"] {
+      max-width: 720px;
+      --tube-width: clamp(48px, 11vw, 60px);
+      --tube-height: clamp(132px, 23vh, 170px);
+    }
+
+    .tubes-container[data-difficulty="hard"] {
+      max-width: 840px;
+      --tube-width: clamp(44px, 8.2vw, 56px);
+      --tube-height: clamp(114px, 18vh, 152px);
+      gap: clamp(18px, 2.4vh, 28px) clamp(10px, 1.8vw, 20px);
+    }
+
+    @media (max-width: 520px) {
+      .tubes-container[data-difficulty="easy"] {
+        gap: 24px 16px;
+        --tube-width: clamp(52px, 16vw, 64px);
+        --tube-height: clamp(144px, 24vh, 176px);
+      }
+
+      .tubes-container[data-difficulty="normal"] {
+        gap: 20px 12px;
+        --tube-width: clamp(46px, 14vw, 56px);
+        --tube-height: clamp(124px, 20vh, 154px);
+      }
+
+      .tubes-container[data-difficulty="hard"] {
+        gap: 16px 9px;
+        --tube-width: clamp(44px, 14.5vw, 52px);
+        --tube-height: clamp(102px, 14.5vh, 126px);
+      }
     }
 
     /* 시험관(병) 디자인 */
@@ -91,16 +174,17 @@
       height: var(--tube-height);
       border: 2px solid var(--glass-border);
       border-top: none;
-      border-radius: 5px 5px 28px 28px;
+      border-radius: 5px 5px 26px 26px;
       background: var(--glass-bg);
       cursor: pointer;
+      touch-action: manipulation;
       display: flex;
       flex-direction: column-reverse;
       justify-content: flex-start;
       padding: 3px;
       box-shadow:
         inset 0 -6px 12px rgba(0, 0, 0, 0.35),
-        0 8px 20px rgba(0, 0, 0, 0.28);
+        0 8px 18px rgba(0, 0, 0, 0.28);
       transform-origin: center center;
       transition:
         transform var(--move-duration) cubic-bezier(0.22, 1, 0.36, 1),
@@ -128,21 +212,21 @@
       content: "";
       position: absolute;
       top: 10px;
-      bottom: 18px;
+      bottom: 16px;
       left: 5px;
       width: 4px;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 100%);
       pointer-events: none;
       z-index: 3;
     }
 
     .tube:hover:not(.selected):not(.pouring) {
-      border-color: rgba(255, 255, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.42);
     }
 
     .tube:hover:not(.selected):not(.pouring)::before {
-      border-color: rgba(255, 255, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.42);
     }
 
     /* 선택 상태: 위로 20px 떠오름 + 테두리 강조 */
@@ -173,9 +257,75 @@
       border-color: var(--selected-glow);
     }
 
-    /* 완성된 병 미세 강조 */
+    /* 완성된 병: 닫힘(마개) + 축하 글로우 효과 */
     .tube.completed {
-      border-color: rgba(255, 255, 255, 0.45);
+      cursor: default;
+      border-color: rgba(52, 211, 153, 0.72);
+      box-shadow:
+        inset 0 -6px 12px rgba(0, 0, 0, 0.35),
+        0 8px 22px rgba(16, 185, 129, 0.22),
+        0 0 0 1px rgba(52, 211, 153, 0.28);
+    }
+
+    .tube.completed::before {
+      border-color: rgba(52, 211, 153, 0.72);
+    }
+
+    .tube.just-completed {
+      animation: completePop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes completePop {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      }
+      45% {
+        transform: scale(1.07);
+        box-shadow: 0 0 24px 6px rgba(52, 211, 153, 0.55);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
+      }
+    }
+
+    /* 병 마개 (완성 시 위에서 내려와 닫힘) */
+    .tube-cap {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      width: 68%;
+      height: 13px;
+      transform: translateX(-50%) translateY(-16px) scale(0.8);
+      opacity: 0;
+      border-radius: 5px 5px 2px 2px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      z-index: 6;
+      transition:
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.22s ease;
+    }
+
+    .tube-cap::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .tube.completed .tube-cap {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
     /* 잘못된 이동 시도 시 흔들림 피드백 */
@@ -199,14 +349,14 @@
     .liquid-mask {
       width: 100%;
       height: 100%;
-      border-radius: 3px 3px 24px 24px;
+      border-radius: 3px 3px 22px 22px;
       overflow: hidden;
       display: flex;
       flex-direction: column-reverse;
       justify-content: flex-start;
     }
 
-    /* 액체 층 (4칸 고정 슬롯 + 높이 트랜지션) */
+    /* 액체 층 (4칸 고정 슬롯 + 높이 트랜지션 + 뚜렷한 경계) */
     .liquid-slot {
       width: 100%;
       height: 0%;
@@ -214,14 +364,15 @@
       position: relative;
       transition:
         height var(--pour-duration) cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 180ms ease;
+        opacity 160ms ease;
       flex-shrink: 0;
     }
 
     .liquid-slot.filled {
       height: 25%;
       opacity: 1;
-      border-top: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-top: 2px solid rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
     }
 
     /* 물줄기 이펙트 */
@@ -233,11 +384,11 @@
       z-index: 45;
       transform-origin: top center;
       opacity: 0;
-      transition: opacity 100ms ease, transform 160ms ease;
+      transition: opacity 90ms ease;
     }
 
     .pour-stream.active {
-      opacity: 0.92;
+      opacity: 0.95;
     }
 
     /* 하단 컨트롤 */
@@ -245,7 +396,7 @@
       display: flex;
       justify-content: center;
       width: 100%;
-      padding-top: 8px;
+      padding-top: 6px;
     }
 
     .btn-reset {
@@ -253,11 +404,12 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
-      padding: 12px 28px;
+      padding: 11px 28px;
       border-radius: 999px;
       cursor: pointer;
+      touch-action: manipulation;
       backdrop-filter: blur(8px);
       transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
     }
@@ -275,7 +427,7 @@
     .win-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 14, 23, 0.72);
+      background: rgba(10, 14, 23, 0.74);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
@@ -296,7 +448,7 @@
       background: #171f32;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 24px;
-      padding: 32px 28px;
+      padding: 30px 26px;
       text-align: center;
       max-width: 340px;
       width: 100%;
@@ -316,7 +468,7 @@
     }
 
     .win-title {
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       font-weight: 700;
       margin-bottom: 8px;
       color: #f8fafc;
@@ -339,6 +491,7 @@
       padding: 13px 20px;
       border-radius: 14px;
       cursor: pointer;
+      touch-action: manipulation;
       transition: opacity 0.2s ease, transform 0.15s ease;
     }
 
@@ -354,11 +507,16 @@
 <body>
   <header class="header">
     <h1 class="title">Water Sort Puzzle</h1>
-    <p class="subtitle">병을 클릭해 같은 색끼리 모아주세요. 빈 병이나 맨 위 색이 같을 때만 부을 수 있어요.</p>
+    <p class="subtitle">병을 눌러 같은 색끼리 모아주세요. 빈 공간이 있는 병이면 어디든 임시로 부을 수 있어요.</p>
+    <div class="difficulty-tabs" role="tablist" aria-label="난이도 선택">
+      <button class="diff-btn active" type="button" data-diff="easy" role="tab" aria-selected="true">쉬움 (8병)</button>
+      <button class="diff-btn" type="button" data-diff="normal" role="tab" aria-selected="false">보통 (15병)</button>
+      <button class="diff-btn" type="button" data-diff="hard" role="tab" aria-selected="false">어려움 (25병)</button>
+    </div>
   </header>
 
   <main class="board-wrapper">
-    <div id="tubesContainer" class="tubes-container" aria-label="게임 보드"></div>
+    <div id="tubesContainer" class="tubes-container" data-difficulty="easy" aria-label="게임 보드"></div>
   </main>
 
   <footer class="controls">
@@ -369,7 +527,7 @@
     <div class="win-card">
       <div class="win-badge" aria-hidden="true">🎉</div>
       <h2 id="winTitle" class="win-title">퍼즐 완료!</h2>
-      <p class="win-desc">25개의 병을 모두 완벽하게 정리했어요.</p>
+      <p id="winDesc" class="win-desc">모든 색상을 완벽하게 정리했어요.</p>
       <button id="playAgainBtn" class="btn-play-again" type="button">다시 플레이</button>
     </div>
   </div>
@@ -377,40 +535,44 @@
   <script>
     (() => {
       const CAPACITY = 4;
-      const TOTAL_TUBES = 25;
-      const EMPTY_TUBES = 2;
-      const COLOR_COUNT = TOTAL_TUBES - EMPTY_TUBES; // 23가지 색상
+      const MOVE_DURATION_MS = 220;
+      const POUR_DURATION_MS = 260;
 
-      const MOVE_DURATION_MS = 240;
-      const POUR_DURATION_MS = 280;
+      // 난이도별 병 및 빈 병 구성 (레퍼런스 기준 빈 병 2개)
+      const DIFFICULTIES = {
+        easy: { label: "쉬움", total: 8, empty: 2 },    // 6색 + 빈 병 2개
+        normal: { label: "보통", total: 15, empty: 2 }, // 13색 + 빈 병 2개
+        hard: { label: "어려움", total: 25, empty: 2 }, // 23색 + 빈 병 2개
+      };
 
-      // 23가지 구분이 뚜렷한 그라데이션 컬러 팔레트
+      // 최대 23색까지 구분이 잘되도록 구성한 고대비 팔레트
       const PALETTE = [
-        { top: "#ff758f", bottom: "#e11d48" }, // 0: Coral Red
-        { top: "#38bdf8", bottom: "#0284c7" }, // 1: Electric Cyan
-        { top: "#fcd34d", bottom: "#d97706" }, // 2: Warm Amber
-        { top: "#34d399", bottom: "#059669" }, // 3: Emerald
-        { top: "#a78bfa", bottom: "#7c3aed" }, // 4: Violet
-        { top: "#f472b6", bottom: "#db2777" }, // 5: Hot Pink
-        { top: "#a3e635", bottom: "#65a30d" }, // 6: Lime
-        { top: "#fb923c", bottom: "#ea580c" }, // 7: Orange
-        { top: "#60a5fa", bottom: "#2563eb" }, // 8: Royal Blue
-        { top: "#2dd4bf", bottom: "#0d9488" }, // 9: Teal
-        { top: "#e879f9", bottom: "#c026d3" }, // 10: Magenta
-        { top: "#fef08a", bottom: "#ca8a04" }, // 11: Lemon
-        { top: "#f87171", bottom: "#991b1b" }, // 12: Crimson
-        { top: "#818cf8", bottom: "#4338ca" }, // 13: Indigo
-        { top: "#6ee7b7", bottom: "#10b981" }, // 14: Mint
-        { top: "#fdba74", bottom: "#f97316" }, // 15: Peach
-        { top: "#7dd3fc", bottom: "#0ea5e9" }, // 16: Sky
-        { top: "#c4b5fd", bottom: "#8b5cf6" }, // 17: Lavender
-        { top: "#fda4af", bottom: "#f43f5e" }, // 18: Rose
-        { top: "#bef264", bottom: "#4d7c0f" }, // 19: Chartreuse
-        { top: "#e2e8f0", bottom: "#64748b" }, // 20: Silver Slate
-        { top: "#f59e0b", bottom: "#92400e" }, // 21: Bronze Gold
-        { top: "#22d3ee", bottom: "#1e3a8a" }, // 22: Deep Aqua
+        "#ef4444", // 0: 선명한 레드
+        "#3b82f6", // 1: 로열 블루
+        "#facc15", // 2: 골드 옐로우
+        "#10b981", // 3: 에메랄드 그린
+        "#a855f7", // 4: 바이올렛 퍼플
+        "#f97316", // 5: 브라이트 오렌지
+        "#06b6d4", // 6: 일렉트릭 시안
+        "#ec4899", // 7: 핫 핑크
+        "#84cc16", // 8: 라임 그린
+        "#f1f5f9", // 9: 퓨어 화이트
+        "#b45309", // 10: 초코 브라운
+        "#6366f1", // 11: 딥 인디고
+        "#5eead4", // 12: 파스텔 민트
+        "#fda4af", // 13: 피치 코랄
+        "#64748b", // 14: 쿨 슬레이트
+        "#991b1b", // 15: 다크 크림슨
+        "#1e40af", // 16: 딥 네이비
+        "#ca8a04", // 17: 머스타드 골드
+        "#15803d", // 18: 포레스트 그린
+        "#6b21a8", // 19: 딥 플럼
+        "#c2410c", // 20: 번트 오렌지
+        "#0f766e", // 21: 딥 틸
+        "#be185d", // 22: 베리 마젠타
       ];
 
+      let currentDifficulty = "easy";
       let tubes = [];
       let selectedIndex = null;
       let isAnimating = false;
@@ -419,17 +581,16 @@
       const resetBtn = document.getElementById("resetBtn");
       const playAgainBtn = document.getElementById("playAgainBtn");
       const winOverlay = document.getElementById("winOverlay");
+      const winDesc = document.getElementById("winDesc");
+      const diffButtons = Array.from(document.querySelectorAll(".diff-btn"));
       let pourStreamEl = null;
 
-      function getColorGradient(colorId) {
-        const c = PALETTE[colorId];
-        return `linear-gradient(180deg, ${c.top} 0%, ${c.bottom} 100%)`;
-      }
+      function generateInitialState(diffKey) {
+        const { total, empty } = DIFFICULTIES[diffKey];
+        const colorCount = total - empty;
 
-      // 23가지 색상이 섞인 23개 병 + 빈 병 2개(총 25개) 생성
-      function generateInitialState() {
         const pool = [];
-        for (let colorId = 0; colorId < COLOR_COUNT; colorId++) {
+        for (let colorId = 0; colorId < colorCount; colorId++) {
           for (let k = 0; k < CAPACITY; k++) {
             pool.push(colorId);
           }
@@ -445,7 +606,7 @@
           }
 
           generated = [];
-          for (let t = 0; t < COLOR_COUNT; t++) {
+          for (let t = 0; t < colorCount; t++) {
             generated.push(pool.slice(t * CAPACITY, (t + 1) * CAPACITY));
           }
           attempts++;
@@ -454,23 +615,28 @@
           generated.some((stack) => stack.every((c) => c === stack[0]))
         );
 
-        for (let e = 0; e < EMPTY_TUBES; e++) {
+        for (let e = 0; e < empty; e++) {
           generated.push([]);
         }
 
         return generated;
       }
 
-      // 초기 병 25개 DOM 및 물줄기 요소 생성
-      function createBoardDOM() {
+      function createBoardDOM(totalTubes) {
         tubesContainer.innerHTML = "";
-        for (let i = 0; i < TOTAL_TUBES; i++) {
+        tubesContainer.dataset.difficulty = currentDifficulty;
+
+        for (let i = 0; i < totalTubes; i++) {
           const tubeEl = document.createElement("div");
           tubeEl.className = "tube";
           tubeEl.dataset.index = String(i);
           tubeEl.setAttribute("role", "button");
           tubeEl.setAttribute("tabindex", "0");
           tubeEl.setAttribute("aria-label", `${i + 1}번 병`);
+
+          const capEl = document.createElement("div");
+          capEl.className = "tube-cap";
+          capEl.setAttribute("aria-hidden", "true");
 
           const maskEl = document.createElement("div");
           maskEl.className = "liquid-mask";
@@ -481,6 +647,7 @@
             maskEl.appendChild(slotEl);
           }
 
+          tubeEl.appendChild(capEl);
           tubeEl.appendChild(maskEl);
           tubeEl.addEventListener("click", () => handleTubeClick(i));
           tubeEl.addEventListener("keydown", (e) => {
@@ -510,8 +677,24 @@
           const stack = tubes[i];
           const slotEls = tubeEl.querySelectorAll(".liquid-slot");
 
+          const wasCompleted = tubeEl.classList.contains("completed");
+          const isCompleted = isTubeCompleted(stack);
+
           tubeEl.classList.toggle("selected", selectedIndex === i);
-          tubeEl.classList.toggle("completed", isTubeCompleted(stack));
+          tubeEl.classList.toggle("completed", isCompleted);
+
+          if (!wasCompleted && isCompleted) {
+            tubeEl.classList.remove("just-completed");
+            void tubeEl.offsetWidth;
+            tubeEl.classList.add("just-completed");
+            tubeEl.addEventListener(
+              "animationend",
+              () => {
+                tubeEl.classList.remove("just-completed");
+              },
+              { once: true }
+            );
+          }
 
           for (let slot = 0; slot < CAPACITY; slot++) {
             const slotEl = slotEls[slot];
@@ -519,17 +702,17 @@
 
             if (colorId !== undefined) {
               slotEl.className = "liquid-slot filled";
-              slotEl.style.background = getColorGradient(colorId);
+              slotEl.style.backgroundColor = PALETTE[colorId];
             } else if (
               drainingColors &&
               drainingColors.tubeIndex === i &&
               drainingColors.slots[slot] !== undefined
             ) {
               slotEl.className = "liquid-slot";
-              slotEl.style.background = getColorGradient(drainingColors.slots[slot]);
+              slotEl.style.backgroundColor = PALETTE[drainingColors.slots[slot]];
             } else {
               slotEl.className = "liquid-slot";
-              slotEl.style.background = "";
+              slotEl.style.backgroundColor = "";
             }
           }
         }
@@ -544,6 +727,8 @@
       }
 
       function showWinModal() {
+        const { label, total } = DIFFICULTIES[currentDifficulty];
+        winDesc.textContent = `${label} 모드(${total}병)의 모든 색상을 깔끔하게 정리했어요.`;
         winOverlay.classList.add("visible");
       }
 
@@ -571,9 +756,8 @@
 
         if (source.length === 0) return false;
         if (dest.length >= CAPACITY) return false;
-        if (dest.length === 0) return true;
 
-        return source[source.length - 1] === dest[dest.length - 1];
+        return true;
       }
 
       function pourWater(fromIdx, toIdx) {
@@ -603,24 +787,20 @@
           drainingSlots[removedSlotIndex] = topColor;
         }
 
-        // 선택 해제 후 이동 애니메이션 시작
         selectedIndex = null;
         isAnimating = true;
         srcEl.classList.remove("selected");
         srcEl.classList.add("pouring");
 
-        // 출발 병이 도착 병 위쪽으로 이동해 기울어질 좌표 계산 (offsetLeft/Top은 transform 영향 없음)
         const w = srcEl.offsetWidth;
         const h = srcEl.offsetHeight;
         const isLeftOfDest = srcEl.offsetLeft <= dstEl.offsetLeft;
         const angleDeg = isLeftOfDest ? 52 : -52;
         const angleRad = (angleDeg * Math.PI) / 180;
 
-        // 회전 시 병 입구(0, -h/2)의 상대 위치
         const rx = (h / 2) * Math.sin(angleRad);
         const ry = -(h / 2) * Math.cos(angleRad);
 
-        // 도착 병 입구 중앙 바로 위 (dstCenterX, dstTop - 10)에 출발 병 입구 정렬
         const targetCenterX = dstEl.offsetLeft + w / 2 - rx;
         const targetCenterY = dstEl.offsetTop - 10 - ry;
         const dx = targetCenterX - (srcEl.offsetLeft + w / 2);
@@ -628,28 +808,24 @@
 
         srcEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${angleDeg}deg)`;
 
-        // 1단계: 병이 도착 병 위로 이동 완료된 시점에 물 붓기 시작
         setTimeout(() => {
           for (let k = 0; k < moveCount; k++) {
             dest.push(source.pop());
           }
 
-          // 물줄기 표시
-          const streamHeight = Math.max(40, h * 0.55);
+          const streamHeight = Math.max(36, h * 0.55);
           pourStreamEl.style.left = `${dstEl.offsetLeft + w / 2 - 2.5}px`;
           pourStreamEl.style.top = `${dstEl.offsetTop - 12}px`;
           pourStreamEl.style.height = `${streamHeight}px`;
-          pourStreamEl.style.background = getColorGradient(topColor);
+          pourStreamEl.style.backgroundColor = PALETTE[topColor];
           pourStreamEl.classList.add("active");
 
           render({ tubeIndex: fromIdx, slots: drainingSlots });
 
-          // 2단계: 물 이동 완료 후 물줄기 숨기고 병 원위치 복귀
           setTimeout(() => {
             pourStreamEl.classList.remove("active");
             srcEl.style.transform = "";
 
-            // 3단계: 병이 제자리에 돌아온 뒤 상태 정리 및 승리 체크
             setTimeout(() => {
               srcEl.classList.remove("pouring");
               isAnimating = false;
@@ -664,6 +840,7 @@
 
       function handleTubeClick(index) {
         if (isAnimating) return;
+        if (isTubeCompleted(tubes[index])) return;
 
         if (selectedIndex === null) {
           if (tubes[index].length === 0) {
@@ -690,18 +867,33 @@
         }
       }
 
+      function setDifficulty(diffKey) {
+        if (isAnimating || currentDifficulty === diffKey) return;
+        currentDifficulty = diffKey;
+        diffButtons.forEach((btn) => {
+          const isActive = btn.dataset.diff === diffKey;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", String(isActive));
+        });
+        initGame();
+      }
+
       function initGame() {
-        tubes = generateInitialState();
+        const { total } = DIFFICULTIES[currentDifficulty];
+        tubes = generateInitialState(currentDifficulty);
         selectedIndex = null;
         isAnimating = false;
         hideWinModal();
+        createBoardDOM(total);
         render();
       }
 
+      diffButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setDifficulty(btn.dataset.diff));
+      });
       resetBtn.addEventListener("click", initGame);
       playAgainBtn.addEventListener("click", initGame);
 
-      createBoardDOM();
       initGame();
     })();
   </script>
